@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Croquis de Servicios — Cuartel de Bomberos Marcos Paz</title>
+<style>
+  :root {
+    --rojo-vivo:    #ff4848;
+    --rojo-oscuro:  #c20000;
+    --rojo-claro:   #f66567;
+    --rojo-fondo:   #fff0f0;
+    --gris-claro:   #eeeeee;
+    --gris-medio:   #dedede;
+    --gris-oscuro:  #888888;
+    --blanco:       #ffffff;
+    --negro:        #1a1a1a;
+    --naranja:      #ff6b00;
+    --amarillo:     #ffd700;
+    --azul:         #1565c0;
+    --azul-claro:   #4fc3f7;
+    --verde:        #2e7d32;
+    --verde-claro:  #66bb6a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f5f5f5;
+    color: var(--negro);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, var(--rojo-oscuro), var(--rojo-vivo));
+    color: white;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+    z-index: 10;
+  }
+  header .logo {
+    font-size: 28px;
+  }
+  header .titles { flex: 1; }
+  header h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
+  header h2 { font-size: 11px; font-weight: 400; opacity: 0.85; }
+  .tipo-badge {
+    background: rgba(255,255,255,0.18);
+    border: 1.5px solid rgba(255,255,255,0.4);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .tipo-badge:hover { background: rgba(255,255,255,0.3); }
+
+  /* ── TOOLBAR ── */
+  #toolbar {
+    background: white;
+    border-bottom: 2px solid var(--rojo-vivo);
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .tool-sep { width: 1px; height: 28px; background: var(--gris-medio); margin: 0 4px; }
+  .tool-btn {
+    background: var(--gris-claro);
+    border: 1.5px solid var(--gris-medio);
+    border-radius: 6px;
+    padding: 5px 9px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.15s;
+    position: relative;
+    user-select: none;
+  }
+  .tool-btn:hover { background: var(--rojo-fondo); border-color: var(--rojo-claro); }
+  .tool-btn.active {
+    background: var(--rojo-vivo);
+    border-color: var(--rojo-oscuro);
+    color: white;
+    box-shadow: 0 2px 6px rgba(255,72,72,0.4);
+  }
+  .tool-label {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 8px;
+    background: none;
+    border: none;
+    cursor: default;
+    color: var(--gris-oscuro);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  #strokeColor, #fillColor { width: 28px; height: 28px; border-radius: 5px; cursor: pointer; border: 2px solid var(--gris-medio); }
+  #strokeSize { width: 60px; height: 28px; border-radius: 5px; border: 1.5px solid var(--gris-medio); padding: 2px 4px; font-size: 12px; }
+  #textInput {
+    border: 1.5px solid var(--gris-medio);
+    border-radius: 5px;
+    padding: 4px 7px;
+    font-size: 12px;
+    width: 140px;
+  }
+  #fontSize { width: 52px; height: 28px; border-radius: 5px; border: 1.5px solid var(--gris-medio); padding: 2px 4px; font-size: 12px; }
+
+  /* ── MAIN AREA ── */
+  #main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR IZQUIERDO (símbolos) ── */
+  #sidebar {
+    width: 90px;
+    background: white;
+    border-right: 2px solid var(--gris-medio);
+    overflow-y: auto;
+    flex-shrink: 0;
+    padding: 6px 4px;
+  }
+  .cat-title {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--rojo-oscuro);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 6px 4px 3px;
+    border-bottom: 1px solid var(--gris-claro);
+    margin-bottom: 3px;
+  }
+  .sym-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    margin-bottom: 6px;
+  }
+  .sym-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--gris-claro);
+    border: 1.5px solid var(--gris-medio);
+    border-radius: 6px;
+    padding: 5px 2px;
+    cursor: grab;
+    font-size: 18px;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .sym-btn span.lbl { font-size: 8px; color: var(--gris-oscuro); margin-top: 2px; text-align: center; line-height: 1.1; }
+  .sym-btn:hover { background: var(--rojo-fondo); border-color: var(--rojo-claro); transform: scale(1.05); }
+  .sym-btn:active { cursor: grabbing; transform: scale(0.95); }
+
+  /* ── CANVAS AREA ── */
+  #canvas-wrapper {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #d0d0d0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #canvas-container {
+    position: relative;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  #mainCanvas {
+    display: block;
+    cursor: crosshair;
+    background: white;
+  }
+  #overlayCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    pointer-events: none;
+  }
+
+  /* ── PANEL DERECHO (info / leyenda) ── */
+  #rightpanel {
+    width: 200px;
+    background: white;
+    border-left: 2px solid var(--gris-medio);
+    overflow-y: auto;
+    flex-shrink: 0;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-section { border: 1px solid var(--gris-claro); border-radius: 8px; overflow: hidden; }
+  .panel-section-title {
+    background: var(--rojo-oscuro);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .panel-section-body { padding: 8px; }
+
+  .info-field { margin-bottom: 7px; }
+  .info-field label { display: block; font-size: 9px; font-weight: 700; color: var(--gris-oscuro); text-transform: uppercase; margin-bottom: 2px; }
+  .info-field input, .info-field select, .info-field textarea {
+    width: 100%;
+    border: 1.5px solid var(--gris-medio);
+    border-radius: 5px;
+    padding: 4px 6px;
+    font-size: 11px;
+    color: var(--negro);
+    font-family: inherit;
+    background: white;
+  }
+  .info-field textarea { resize: vertical; min-height: 48px; }
+  .info-field input:focus, .info-field select:focus, .info-field textarea:focus {
+    border-color: var(--rojo-vivo);
+    outline: none;
+  }
+
+  /* Leyenda */
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    margin-bottom: 5px;
+  }
+  .legend-color {
+    width: 16px; height: 16px;
+    border-radius: 3px;
+    border: 1px solid rgba(0,0,0,0.15);
+    flex-shrink: 0;
+  }
+
+  /* Zoom controls */
+  #zoom-controls {
+    position: absolute;
+    bottom: 12px;
+    right: 8px;
+    display: flex;
+    gap: 4px;
+    z-index: 5;
+  }
+  .zoom-btn {
+    background: white;
+    border: 1.5px solid var(--gris-medio);
+    border-radius: 5px;
+    width: 28px; height: 28px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+  .zoom-btn:hover { background: var(--rojo-fondo); border-color: var(--rojo-claro); }
+  #zoomLabel {
+    background: white;
+    border: 1.5px solid var(--gris-medio);
+    border-radius: 5px;
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    width: 380px;
+    max-width: 90vw;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+  .modal h3 { font-size: 16px; color: var(--rojo-oscuro); margin-bottom: 16px; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-btn {
+    background: var(--rojo-vivo);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.2s;
+  }
+  .modal-btn:hover { background: var(--rojo-oscuro); }
+  .modal-btn .icon { font-size: 28px; }
+  .modal-close {
+    margin-top: 12px;
+    background: var(--gris-claro);
+    color: var(--negro);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 13px;
+    width: 100%;
+  }
+
+  /* Print */
+  @media print {
+    header, #toolbar, #sidebar, #rightpanel, #zoom-controls { display: none !important; }
+    body { background: white; }
+    #canvas-wrapper { background: white; overflow: visible; }
+    #mainCanvas { box-shadow: none; }
+  }
+
+  /* Tooltip */
+  .tool-btn[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--negro);
+    color: white;
+    font-size: 10px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 99;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header>
+  <div class="logo">🚒</div>
+  <div class="titles">
+    <h1>CUARTEL DE BOMBEROS — MARCOS PAZ</h1>
+    <h2>Sistema de Croquis de Servicios</h2>
+  </div>
+  <button class="tipo-badge" onclick="openTipoModal()" id="tipoBadge">🔥 Incendio de Vivienda ▾</button>
+</header>
+
+<!-- ══════════ TOOLBAR ══════════ -->
+<div id="toolbar">
+  <span class="tool-label">Herramientas</span>
+  <button class="tool-btn active" id="btn-select"   onclick="setTool('select')"    data-tip="Seleccionar (S)">↖</button>
+  <button class="tool-btn"        id="btn-pen"       onclick="setTool('pen')"       data-tip="Lápiz libre (P)">✏️</button>
+  <button class="tool-btn"        id="btn-line"      onclick="setTool('line')"      data-tip="Línea (L)">╱</button>
+  <button class="tool-btn"        id="btn-arrow"     onclick="setTool('arrow')"     data-tip="Flecha (A)">→</button>
+  <button class="tool-btn"        id="btn-rect"      onclick="setTool('rect')"      data-tip="Rectángulo (R)">▭</button>
+  <button class="tool-btn"        id="btn-circle"    onclick="setTool('circle')"    data-tip="Círculo (C)">○</button>
+  <button class="tool-btn"        id="btn-text"      onclick="setTool('text')"      data-tip="Texto (T)">T</button>
+  <div class="tool-sep"></div>
+  <span class="tool-label">Color trazo</span>
+  <input type="color" id="strokeColor" value="#c20000" title="Color de trazo">
+  <span class="tool-label">Relleno</span>
+  <input type="color" id="fillColor"   value="#ffeeee" title="Color de relleno">
+  <span class="tool-label">Grosor</span>
+  <input type="number" id="strokeSize" value="2" min="1" max="20" title="Grosor">
+  <div class="tool-sep"></div>
+  <span class="tool-label">Texto</span>
+  <input type="text"   id="textInput"  placeholder="Escribir etiqueta..." value="">
+  <input type="number" id="fontSize"   value="13" min="8" max="48" title="Tamaño fuente">
+  <div class="tool-sep"></div>
+  <button class="tool-btn" onclick="undo()"        data-tip="Deshacer (Ctrl+Z)">↩</button>
+  <button class="tool-btn" onclick="redo()"        data-tip="Rehacer (Ctrl+Y)">↪</button>
+  <button class="tool-btn" onclick="clearCanvas()" data-tip="Limpiar todo">🗑</button>
+  <div class="tool-sep"></div>
+  <button class="tool-btn" onclick="exportPNG()"   data-tip="Exportar PNG">💾</button>
+  <button class="tool-btn" onclick="printCroquis()" data-tip="Imprimir">🖨</button>
+  <div class="tool-sep"></div>
+  <!-- Colores rápidos -->
+  <span class="tool-label">Rápidos</span>
+  <button class="tool-btn" onclick="quickColor('#c20000','#ffeeee')" style="background:#c20000;color:white;" data-tip="Rojo fuego">●</button>
+  <button class="tool-btn" onclick="quickColor('#ff6b00','#fff3e0')" style="background:#ff6b00;color:white;" data-tip="Naranja llama">●</button>
+  <button class="tool-btn" onclick="quickColor('#1565c0','#e3f2fd')" style="background:#1565c0;color:white;" data-tip="Azul agua">●</button>
+  <button class="tool-btn" onclick="quickColor('#2e7d32','#e8f5e9')" style="background:#2e7d32;color:white;" data-tip="Verde seguro">●</button>
+  <button class="tool-btn" onclick="quickColor('#ffd700','#fffde7')" style="background:#ffd700;color:#333;"  data-tip="Amarillo alerta">●</button>
+  <button class="tool-btn" onclick="quickColor('#555555','#f5f5f5')" style="background:#555555;color:white;" data-tip="Gris estructura">●</button>
+</div>
+
+<!-- ══════════ MAIN ══════════ -->
+<div id="main">
+
+  <!-- SIDEBAR SÍMBOLOS -->
+  <div id="sidebar">
+
+    <div class="cat-title">🚒 Vehículos</div>
+    <div class="sym-grid">
+      <div class="sym-btn" draggable="true" data-sym="firetruck" ondragstart="symDragStart(event,'firetruck')">🚒<span class="lbl">Autobomba</span></div>
+      <div class="sym-btn" draggable="true" data-sym="ambulance" ondragstart="symDragStart(event,'ambulance')">🚑<span class="lbl">Ambulancia</span></div>
+      <div class="sym-btn" draggable="true" data-sym="police"    ondragstart="symDragStart(event,'police')">🚓<span class="lbl">Policía</span></div>
+      <div class="sym-btn" draggable="true" data-sym="car"       ondragstart="symDragStart(event,'car')">🚗<span class="lbl">Vehículo</span></div>
+      <div class="sym-btn" draggable="true" data-sym="truck"     ondragstart="symDragStart(event,'truck')">🚛<span class="lbl">Camión</span></div>
+      <div class="sym-btn" draggable="true" data-sym="moto"      ondragstart="symDragStart(event,'moto')">🏍<span class="lbl">Moto</span></div>
+    </div>
+
+    <div class="cat-title">🔥 Incendio</div>
+    <div class="sym-grid">
+      <div class="sym-btn" draggable="true" data-sym="fire"      ondragstart="symDragStart(event,'fire')">🔥<span class="lbl">Foco</span></div>
+      <div class="sym-btn" draggable="true" data-sym="house"     ondragstart="symDragStart(event,'house')">🏠<span class="lbl">Vivienda</span></div>
+      <div class="sym-btn" draggable="true" data-sym="factory"   ondragstart="symDragStart(event,'factory')">🏭<span class="lbl">Industria</span></div>
+      <div class="sym-btn" draggable="true" data-sym="hydrant"   ondragstart="symDragStart(event,'hydrant')">🚰<span class="lbl">Hidrante</span></div>
+      <div class="sym-btn" draggable="true" data-sym="extinguisher" ondragstart="symDragStart(event,'extinguisher')">🧯<span class="lbl">Extintor</span></div>
+      <div class="sym-btn" draggable="true" data-sym="flame"     ondragstart="symDragStart(event,'flame')">♨<span class="lbl">Escape gas</span></div>
+    </div>
+
+    <div class="cat-title">🚧 Accidente</div>
+    <div class="sym-grid">
+      <div class="sym-btn" draggable="true" data-sym="crash"     ondragstart="symDragStart(event,'crash')">💥<span class="lbl">Impacto</span></div>
+      <div class="sym-btn" draggable="true" data-sym="victim"    ondragstart="symDragStart(event,'victim')">🧍<span class="lbl">Víctima</span></div>
+      <div class="sym-btn" draggable="true" data-sym="hurt"      ondragstart="symDragStart(event,'hurt')">🤕<span class="lbl">Herido</span></div>
+      <div class="sym-btn" draggable="true" data-sym="cone"      ondragstart="symDragStart(event,'cone')">🚧<span class="lbl">Cono/perim.</span></div>
+      <div class="sym-btn" draggable="true" data-sym="danger"    ondragstart="symDragStart(event,'danger')">⚠️<span class="lbl">Peligro</span></div>
+      <div class="sym-btn" draggable="true" data-sym="road"      ondragstart="symDragStart(event,'road')">🛣<span class="lbl">Ruta</span></div>
+    </div>
+
+    <div class="cat-title">🏥 Emergencia</div>
+    <div class="sym-grid">
+      <div class="sym-btn" draggable="true" data-sym="hospital"  ondragstart="symDragStart(event,'hospital')">🏥<span class="lbl">Hospital</span></div>
+      <div class="sym-btn" draggable="true" data-sym="north"     ondragstart="symDragStart(event,'north')">🧭<span class="lbl">Norte</span></div>
+      <div class="sym-btn" draggable="true" data-sym="checkpoint" ondragstart="symDragStart(event,'checkpoint')">📍<span class="lbl">Punto ref.</span></div>
+      <div class="sym-btn" draggable="true" data-sym="electric"  ondragstart="symDragStart(event,'electric')">⚡<span class="lbl">Tendido eléc.</span></div>
+      <div class="sym-btn" draggable="true" data-sym="water"     ondragstart="symDragStart(event,'water')">💧<span class="lbl">Agua</span></div>
+      <div class="sym-btn" draggable="true" data-sym="smoke"     ondragstart="symDragStart(event,'smoke')">💨<span class="lbl">Humo</span></div>
+    </div>
+
+  </div>
+
+  <!-- CANVAS -->
+  <div id="canvas-wrapper"
+       ondragover="event.preventDefault()"
+       ondrop="symDrop(event)">
+    <div id="canvas-container">
+      <canvas id="mainCanvas"   width="900" height="650"></canvas>
+      <canvas id="overlayCanvas" width="900" height="650"></canvas>
+    </div>
+    <div id="zoom-controls">
+      <button class="zoom-btn" onclick="zoom(-0.1)">−</button>
+      <div id="zoomLabel">100%</div>
+      <button class="zoom-btn" onclick="zoom(+0.1)">+</button>
+      <button class="zoom-btn" onclick="resetZoom()" title="Restablecer vista">⌖</button>
+    </div>
+  </div>
+
+  <!-- PANEL DERECHO -->
+  <div id="rightpanel">
+
+    <div class="panel-section">
+      <div class="panel-section-title">📋 Datos del Servicio</div>
+      <div class="panel-section-body">
+        <div class="info-field">
+          <label>Número de servicio</label>
+          <input type="text" id="f-nro" placeholder="Ej: 2024-0312">
+        </div>
+        <div class="info-field">
+          <label>Fecha</label>
+          <input type="date" id="f-fecha">
+        </div>
+        <div class="info-field">
+          <label>Hora de aviso</label>
+          <input type="time" id="f-hora">
+        </div>
+        <div class="info-field">
+          <label>Tipo de servicio</label>
+          <select id="f-tipo">
+            <option value="incendio-vivienda">Incendio de vivienda</option>
+            <option value="incendio-campo">Incendio campo/vehículo</option>
+            <option value="accidente-transito">Accidente de tránsito</option>
+            <option value="rescate">Rescate</option>
+            <option value="materiales-peligrosos">Mat. peligrosos</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+        <div class="info-field">
+          <label>Dirección / Lugar</label>
+          <input type="text" id="f-dir" placeholder="Calle, número, barrio">
+        </div>
+        <div class="info-field">
+          <label>Responsable del croquis</label>
+          <input type="text" id="f-resp" placeholder="Nombre y jerarquía">
+        </div>
+        <div class="info-field">
+          <label>Observaciones</label>
+          <textarea id="f-obs" placeholder="Descripción del siniestro, características del terreno, accesos…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">🗺 Leyenda</div>
+      <div class="panel-section-body">
+        <div class="legend-item"><div class="legend-color" style="background:#c20000;"></div> Foco de incendio / peligro</div>
+        <div class="legend-item"><div class="legend-color" style="background:#ff6b00;"></div> Llamas / área afectada</div>
+        <div class="legend-item"><div class="legend-color" style="background:#1565c0;"></div> Líneas de agua / manguereo</div>
+        <div class="legend-item"><div class="legend-color" style="background:#2e7d32;"></div> Zona segura / perímetro</div>
+        <div class="legend-item"><div class="legend-color" style="background:#ffd700;"></div> Acceso / vías de circulación</div>
+        <div class="legend-item"><div class="legend-color" style="background:#555555;"></div> Estructuras / edificaciones</div>
+        <div class="legend-item"><div class="legend-color" style="background:#f66567;"></div> Vehículos de emergencia</div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">⌨ Atajos de teclado</div>
+      <div class="panel-section-body" style="font-size:10px;line-height:1.8;color:#555;">
+        <b>S</b> Seleccionar &nbsp; <b>P</b> Lápiz<br>
+        <b>L</b> Línea &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>A</b> Flecha<br>
+        <b>R</b> Rectángulo &nbsp; <b>C</b> Círculo<br>
+        <b>T</b> Texto<br>
+        <b>Del</b> Eliminar selección<br>
+        <b>Ctrl+Z</b> Deshacer<br>
+        <b>Ctrl+Y</b> Rehacer
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ MODAL TIPO ══════════ -->
+<div class="modal-overlay" id="tipoModal">
+  <div class="modal">
+    <h3>Seleccionar tipo de servicio</h3>
+    <div class="modal-grid">
+      <button class="modal-btn" onclick="setTipo('incendio')">
+        <span class="icon">🔥</span>Incendio de Vivienda
+      </button>
+      <button class="modal-btn" onclick="setTipo('accidente')">
+        <span class="icon">💥</span>Accidente de Tránsito
+      </button>
+      <button class="modal-btn" onclick="setTipo('rescate')">
+        <span class="icon">🪢</span>Rescate
+      </button>
+      <button class="modal-btn" onclick="setTipo('hazmat')">
+        <span class="icon">☣️</span>Mat. Peligrosos
+      </button>
+    </div>
+    <button class="modal-close" onclick="closeTipoModal()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// ESTADO GENERAL
+// ═══════════════════════════════════════════
+const canvas  = document.getElementById('mainCanvas');
+const ctx     = canvas.getContext('2d');
+const overlay = document.getElementById('overlayCanvas');
+const octx    = overlay.getContext('2d');
+
+let tool        = 'select';
+let drawing     = false;
+let startX = 0, startY = 0;
+let currentPath = [];
+let objects     = [];    // todos los objetos dibujados
+let selected    = null;  // índice del objeto seleccionado
+let undoStack   = [];
+let redoStack   = [];
+let dragSym     = null;  // símbolo siendo arrastrado
+let zoomLevel   = 1;
+let panX = 0, panY = 0;
+
+// ═══════════════════════════════════════════
+// HERRAMIENTAS
+// ═══════════════════════════════════════════
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll('.tool-btn[id^="btn-"]').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('btn-'+t);
+  if (btn) btn.classList.add('active');
+  canvas.style.cursor = t === 'select' ? 'default' : 'crosshair';
+}
+
+function getStroke()    { return document.getElementById('strokeColor').value; }
+function getFill()      { return document.getElementById('fillColor').value; }
+function getThickness() { return parseInt(document.getElementById('strokeSize').value) || 2; }
+function getText()      { return document.getElementById('textInput').value || 'Etiqueta'; }
+function getFontSize()  { return parseInt(document.getElementById('fontSize').value) || 13; }
+function quickColor(s, f) {
+  document.getElementById('strokeColor').value = s;
+  document.getElementById('fillColor').value   = f;
+}
+
+// ═══════════════════════════════════════════
+// CANVAS — COORDENADAS
+// ═══════════════════════════════════════════
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) / zoomLevel,
+    y: (e.clientY - rect.top)  / zoomLevel
+  };
+}
+
+// ═══════════════════════════════════════════
+// EVENTOS DEL CANVAS
+// ═══════════════════════════════════════════
+canvas.addEventListener('mousedown', e => {
+  const p = getPos(e);
+  if (tool === 'select') {
+    selected = null;
+    for (let i = objects.length - 1; i >= 0; i--) {
+      if (hitTest(objects[i], p.x, p.y)) { selected = i; break; }
+    }
+    render(); return;
+  }
+  drawing = true;
+  startX  = p.x;
+  startY  = p.y;
+  if (tool === 'pen') currentPath = [{ x: p.x, y: p.y }];
+  if (tool === 'text') {
+    pushUndo();
+    objects.push({ type:'text', x:p.x, y:p.y, text:getText(), size:getFontSize(), stroke:getStroke(), fill:getFill() });
+    render();
+    drawing = false;
+  }
+});
+
+canvas.addEventListener('mousemove', e => {
+  if (!drawing) return;
+  const p = getPos(e);
+  if (tool === 'pen') {
+    currentPath.push({ x: p.x, y: p.y });
+    octx.clearRect(0, 0, overlay.width, overlay.height);
+    octx.strokeStyle = getStroke(); octx.lineWidth = getThickness();
+    octx.lineCap = 'round'; octx.lineJoin = 'round';
+    octx.beginPath();
+    currentPath.forEach((pt, i) => i === 0 ? octx.moveTo(pt.x, pt.y) : octx.lineTo(pt.x, pt.y));
+    octx.stroke();
+    return;
+  }
+  previewShape(startX, startY, p.x, p.y);
+});
+
+canvas.addEventListener('mouseup', e => {
+  if (!drawing) return;
+  drawing = false;
+  const p = getPos(e);
+  pushUndo();
+  if (tool === 'pen') {
+    objects.push({ type:'pen', path:[...currentPath], stroke:getStroke(), thickness:getThickness() });
+    currentPath = [];
+  } else if (tool === 'line') {
+    objects.push({ type:'line', x1:startX, y1:startY, x2:p.x, y2:p.y, stroke:getStroke(), thickness:getThickness() });
+  } else if (tool === 'arrow') {
+    objects.push({ type:'arrow', x1:startX, y1:startY, x2:p.x, y2:p.y, stroke:getStroke(), thickness:getThickness() });
+  } else if (tool === 'rect') {
+    objects.push({ type:'rect', x:Math.min(startX,p.x), y:Math.min(startY,p.y),
+      w:Math.abs(p.x-startX), h:Math.abs(p.y-startY), stroke:getStroke(), fill:getFill(), thickness:getThickness() });
+  } else if (tool === 'circle') {
+    const rx = Math.abs(p.x-startX)/2, ry = Math.abs(p.y-startY)/2;
+    objects.push({ type:'ellipse', cx:(startX+p.x)/2, cy:(startY+p.y)/2, rx, ry, stroke:getStroke(), fill:getFill(), thickness:getThickness() });
+  }
+  octx.clearRect(0, 0, overlay.width, overlay.height);
+  render();
+});
+
+// ═══════════════════════════════════════════
+// PREVIEW OVERLAY
+// ═══════════════════════════════════════════
+function previewShape(x1, y1, x2, y2) {
+  octx.clearRect(0, 0, overlay.width, overlay.height);
+  octx.strokeStyle = getStroke(); octx.lineWidth = getThickness();
+  octx.fillStyle   = getFill();
+  octx.lineCap     = 'round';
+  if (tool === 'line')   { drawLine(octx, x1, y1, x2, y2); }
+  if (tool === 'arrow')  { drawArrow(octx, x1, y1, x2, y2); }
+  if (tool === 'rect')   { octx.fillRect(Math.min(x1,x2), Math.min(y1,y2), Math.abs(x2-x1), Math.abs(y2-y1)); octx.strokeRect(Math.min(x1,x2), Math.min(y1,y2), Math.abs(x2-x1), Math.abs(y2-y1)); }
+  if (tool === 'circle') {
+    const rx = Math.abs(x2-x1)/2, ry = Math.abs(y2-y1)/2;
+    octx.beginPath(); octx.ellipse((x1+x2)/2,(y1+y2)/2,rx,ry,0,0,2*Math.PI);
+    octx.fill(); octx.stroke();
+  }
+}
+
+// ═══════════════════════════════════════════
+// PRIMITIVAS DE DIBUJO
+// ═══════════════════════════════════════════
+function drawLine(c, x1,y1,x2,y2) { c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); }
+function drawArrow(c, x1,y1,x2,y2) {
+  const ang = Math.atan2(y2-y1, x2-x1);
+  const len  = 12 + c.lineWidth * 2;
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  c.beginPath();
+  c.moveTo(x2, y2);
+  c.lineTo(x2 - len*Math.cos(ang-0.4), y2 - len*Math.sin(ang-0.4));
+  c.lineTo(x2 - len*Math.cos(ang+0.4), y2 - len*Math.sin(ang+0.4));
+  c.closePath(); c.fillStyle = c.strokeStyle; c.fill();
+}
+
+// ═══════════════════════════════════════════
+// RENDER PRINCIPAL
+// ═══════════════════════════════════════════
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Fondo cuadriculado tipo papel
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#e8e8e8'; ctx.lineWidth = 0.5;
+  const grid = 25;
+  for (let x = 0; x <= canvas.width; x += grid) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
+  for (let y = 0; y <= canvas.height; y += grid) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); }
+
+  // Dibuja todos los objetos
+  objects.forEach((obj, idx) => {
+    ctx.save();
+    ctx.strokeStyle = obj.stroke || '#000';
+    ctx.fillStyle   = obj.fill   || 'transparent';
+    ctx.lineWidth   = obj.thickness || 2;
+    ctx.lineCap     = 'round';
+    ctx.lineJoin    = 'round';
+
+    if (obj.type === 'pen') {
+      ctx.beginPath();
+      obj.path.forEach((pt,i) => i===0 ? ctx.moveTo(pt.x,pt.y) : ctx.lineTo(pt.x,pt.y));
+      ctx.stroke();
+    }
+    else if (obj.type === 'line')   { drawLine(ctx, obj.x1,obj.y1,obj.x2,obj.y2); }
+    else if (obj.type === 'arrow')  { drawArrow(ctx, obj.x1,obj.y1,obj.x2,obj.y2); }
+    else if (obj.type === 'rect') {
+      ctx.fillRect(obj.x, obj.y, obj.w, obj.h);
+      ctx.strokeRect(obj.x, obj.y, obj.w, obj.h);
+    }
+    else if (obj.type === 'ellipse') {
+      ctx.beginPath(); ctx.ellipse(obj.cx,obj.cy,obj.rx,obj.ry,0,0,2*Math.PI);
+      ctx.fill(); ctx.stroke();
+    }
+    else if (obj.type === 'text') {
+      ctx.font = `bold ${obj.size||13}px Segoe UI, Arial`;
+      ctx.fillStyle   = obj.stroke;
+      ctx.strokeStyle = 'white'; ctx.lineWidth = 3;
+      ctx.strokeText(obj.text, obj.x, obj.y);
+      ctx.fillText(obj.text, obj.x, obj.y);
+    }
+    else if (obj.type === 'symbol') {
+      ctx.font = `${obj.size||30}px serif`;
+      ctx.textAlign    = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(obj.emoji, obj.x, obj.y);
+      if (obj.label) {
+        ctx.font = 'bold 10px Segoe UI';
+        ctx.fillStyle   = '#222'; ctx.strokeStyle = 'white';
+        ctx.lineWidth   = 2.5;
+        ctx.textBaseline = 'top';
+        ctx.strokeText(obj.label, obj.x, obj.y + obj.size/2 + 2);
+        ctx.fillText(obj.label, obj.x, obj.y + obj.size/2 + 2);
+      }
+    }
+
+    // Resaltado selección
+    if (selected === idx) {
+      const bb = getBBox(obj);
+      if (bb) {
+        ctx.save();
+        ctx.strokeStyle = '#1565c0'; ctx.lineWidth = 1.5;
+        ctx.setLineDash([4,3]);
+        ctx.strokeRect(bb.x-5, bb.y-5, bb.w+10, bb.h+10);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  });
+
+  // Marca de norte y sello
+  drawCompassRose();
+  drawSello();
+}
+
+// ═══════════════════════════════════════════
+// AUXILIARES DE DIBUJO
+// ═══════════════════════════════════════════
+function drawCompassRose() {
+  const cx = canvas.width - 36, cy = 36, r = 18;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
+  ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.font = 'bold 10px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle = '#c20000'; ctx.fillText('N', cx, cy-10);
+  ctx.fillStyle = '#555';
+  ctx.fillText('S', cx, cy+10);
+  ctx.fillText('O', cx-10, cy);
+  ctx.fillText('E', cx+10, cy);
+  ctx.beginPath(); ctx.moveTo(cx,cy-8); ctx.lineTo(cx+3,cy+2); ctx.lineTo(cx-3,cy+2); ctx.closePath();
+  ctx.fillStyle='#c20000'; ctx.fill();
+  ctx.restore();
+}
+
+function drawSello() {
+  ctx.save();
+  ctx.globalAlpha = 0.12;
+  ctx.font = 'bold 13px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle = '#c20000';
+  ctx.fillText('CUARTEL DE BOMBEROS — MARCOS PAZ', canvas.width/2, canvas.height - 14);
+  ctx.restore();
+}
+
+function getBBox(obj) {
+  if (obj.type==='rect')    return {x:obj.x,y:obj.y,w:obj.w,h:obj.h};
+  if (obj.type==='ellipse') return {x:obj.cx-obj.rx,y:obj.cy-obj.ry,w:obj.rx*2,h:obj.ry*2};
+  if (obj.type==='line'||obj.type==='arrow') return {x:Math.min(obj.x1,obj.x2),y:Math.min(obj.y1,obj.y2),w:Math.abs(obj.x2-obj.x1)||1,h:Math.abs(obj.y2-obj.y1)||1};
+  if (obj.type==='symbol')  return {x:obj.x-obj.size/2,y:obj.y-obj.size/2,w:obj.size,h:obj.size};
+  if (obj.type==='text')    return {x:obj.x,y:obj.y-obj.size,w:80,h:obj.size+4};
+  if (obj.type==='pen' && obj.path.length) {
+    const xs=obj.path.map(p=>p.x), ys=obj.path.map(p=>p.y);
+    const mnx=Math.min(...xs),mny=Math.min(...ys),mxx=Math.max(...xs),mxy=Math.max(...ys);
+    return {x:mnx,y:mny,w:mxx-mnx||1,h:mxy-mny||1};
+  }
+  return null;
+}
+
+function hitTest(obj, mx, my) {
+  const bb = getBBox(obj);
+  if (!bb) return false;
+  return mx >= bb.x-6 && mx <= bb.x+bb.w+6 && my >= bb.y-6 && my <= bb.y+bb.h+6;
+}
+
+// ═══════════════════════════════════════════
+// UNDO / REDO
+// ═══════════════════════════════════════════
+function pushUndo() {
+  undoStack.push(JSON.stringify(objects));
+  redoStack = [];
+  if (undoStack.length > 50) undoStack.shift();
+}
+function undo() {
+  if (!undoStack.length) return;
+  redoStack.push(JSON.stringify(objects));
+  objects = JSON.parse(undoStack.pop());
+  selected = null; render();
+}
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(JSON.stringify(objects));
+  objects = JSON.parse(redoStack.pop());
+  selected = null; render();
+}
+function clearCanvas() {
+  if (!confirm('¿Limpiar todo el croquis? Esta acción no se puede deshacer.')) return;
+  pushUndo(); objects = []; selected = null; render();
+}
+
+// ═══════════════════════════════════════════
+// SÍMBOLOS — DRAG & DROP
+// ═══════════════════════════════════════════
+const symEmojis = {
+  firetruck:'🚒', ambulance:'🚑', police:'🚓', car:'🚗', truck:'🚛', moto:'🏍',
+  fire:'🔥', house:'🏠', factory:'🏭', hydrant:'🚰', extinguisher:'🧯', flame:'♨',
+  crash:'💥', victim:'🧍', hurt:'🤕', cone:'🚧', danger:'⚠️', road:'🛣',
+  hospital:'🏥', north:'🧭', checkpoint:'📍', electric:'⚡', water:'💧', smoke:'💨'
+};
+const symLabels = {
+  firetruck:'Autobomba', ambulance:'Ambulancia', police:'Policía', car:'Vehículo', truck:'Camión', moto:'Moto',
+  fire:'Foco fuego', house:'Vivienda', factory:'Industria', hydrant:'Hidrante', extinguisher:'Extintor', flame:'Escape gas',
+  crash:'Punto impacto', victim:'Víctima', hurt:'Herido', cone:'Cone/Perímetro', danger:'Peligro', road:'Ruta',
+  hospital:'Hospital', north:'Norte', checkpoint:'Punto ref.', electric:'Tend.Eléctrico', water:'Fuente agua', smoke:'Columna humo'
+};
+
+function symDragStart(e, sym) {
+  dragSym = sym;
+  e.dataTransfer.effectAllowed = 'copy';
+}
+function symDrop(e) {
+  e.preventDefault();
+  if (!dragSym) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / zoomLevel;
+  const y = (e.clientY - rect.top)  / zoomLevel;
+  pushUndo();
+  objects.push({ type:'symbol', emoji:symEmojis[dragSym], label:symLabels[dragSym], x, y, size:32 });
+  dragSym = null;
+  render();
+}
+
+// ═══════════════════════════════════════════
+// ZOOM
+// ═══════════════════════════════════════════
+function zoom(delta) {
+  zoomLevel = Math.min(3, Math.max(0.3, zoomLevel + delta));
+  const cnt = document.getElementById('canvas-container');
+  cnt.style.transform = `scale(${zoomLevel})`;
+  cnt.style.transformOrigin = 'center center';
+  document.getElementById('zoomLabel').textContent = Math.round(zoomLevel*100) + '%';
+}
+function resetZoom() { zoomLevel = 1; zoom(0); }
+
+// ═══════════════════════════════════════════
+// EXPORTAR / IMPRIMIR
+// ═══════════════════════════════════════════
+function exportPNG() {
+  // Estampar datos del servicio en el canvas antes de exportar
+  stamparDatos();
+  const link  = document.createElement('a');
+  const nro   = document.getElementById('f-nro').value || 'croquis';
+  const fecha = document.getElementById('f-fecha').value || 'sin-fecha';
+  link.download = `croquis-${nro}-${fecha}.png`;
+  link.href     = canvas.toDataURL('image/png');
+  link.click();
+  // Quitar el sello temporal
+  render();
+}
+
+function stamparDatos() {
+  const nro   = document.getElementById('f-nro').value;
+  const fecha = document.getElementById('f-fecha').value;
+  const hora  = document.getElementById('f-hora').value;
+  const tipo  = document.getElementById('f-tipo').options[document.getElementById('f-tipo').selectedIndex].text;
+  const dir   = document.getElementById('f-dir').value;
+  const resp  = document.getElementById('f-resp').value;
+
+  const h = 52;
+  ctx.save();
+  ctx.fillStyle = 'rgba(194,0,0,0.92)';
+  ctx.fillRect(0, canvas.height - h, canvas.width, h);
+  ctx.fillStyle = 'white'; ctx.font = 'bold 11px Arial'; ctx.textBaseline = 'top';
+  ctx.fillText(`CUARTEL DE BOMBEROS MARCOS PAZ`, 10, canvas.height - h + 6);
+  ctx.font = '10px Arial';
+  ctx.fillText(`N° ${nro} | Fecha: ${fecha} ${hora} | Tipo: ${tipo}`, 10, canvas.height - h + 22);
+  ctx.fillText(`Lugar: ${dir} | Responsable: ${resp}`, 10, canvas.height - h + 36);
+  ctx.restore();
+}
+
+function printCroquis() {
+  stamparDatos();
+  setTimeout(() => { window.print(); render(); }, 200);
+}
+
+// ═══════════════════════════════════════════
+// MODAL TIPO DE SERVICIO
+// ═══════════════════════════════════════════
+function openTipoModal()  { document.getElementById('tipoModal').classList.add('open'); }
+function closeTipoModal() { document.getElementById('tipoModal').classList.remove('open'); }
+function setTipo(t) {
+  const labels = {
+    incendio: '🔥 Incendio de Vivienda',
+    accidente:'💥 Accidente de Tránsito',
+    rescate:  '🪢 Rescate',
+    hazmat:   '☣️ Mat. Peligrosos'
+  };
+  document.getElementById('tipoBadge').textContent = (labels[t] || t) + ' ▾';
+  const tipoSelect = document.getElementById('f-tipo');
+  if (t === 'incendio')  tipoSelect.value = 'incendio-vivienda';
+  if (t === 'accidente') tipoSelect.value = 'accidente-transito';
+  if (t === 'rescate')   tipoSelect.value = 'rescate';
+  if (t === 'hazmat')    tipoSelect.value = 'materiales-peligrosos';
+  closeTipoModal();
+
+  // Plantilla básica para el tipo elegido
+  applyTemplate(t);
+}
+
+function applyTemplate(t) {
+  if (!confirm('¿Aplicar plantilla base para este tipo de servicio? Se limpiará el croquis actual.')) return;
+  pushUndo(); objects = [];
+
+  if (t === 'incendio') {
+    // Vivienda central
+    objects.push({type:'rect', x:320, y:220, w:260, h:200, stroke:'#555555', fill:'#f5f5f5', thickness:3});
+    // Foco de fuego
+    objects.push({type:'symbol', emoji:'🔥', label:'Foco fuego', x:450, y:320, size:40});
+    // Autobomba
+    objects.push({type:'symbol', emoji:'🚒', label:'Autobomba', x:200, y:360, size:36});
+    // Hidrante
+    objects.push({type:'symbol', emoji:'🚰', label:'Hidrante', x:150, y:250, size:32});
+    // Línea de agua (flecha azul)
+    objects.push({type:'arrow', x1:190,y1:260,x2:330,y2:300, stroke:'#1565c0', thickness:3});
+    // Zona segura
+    objects.push({type:'rect', x:60, y:150, w:160, h:100, stroke:'#2e7d32', fill:'rgba(46,125,50,0.08)', thickness:2});
+    objects.push({type:'text', x:80, y:185, text:'ZONA SEGURA', size:11, stroke:'#2e7d32', fill:'#fff'});
+    // Calle
+    objects.push({type:'rect', x:0, y:430, w:900, h:60, stroke:'#aaa', fill:'#e8e8e8', thickness:1});
+    objects.push({type:'text', x:380, y:468, text:'CALLE / VÍA DE ACCESO', size:10, stroke:'#666', fill:'#fff'});
+    // Flecha de acceso
+    objects.push({type:'arrow', x1:150,y1:460,x2:270,y2:420, stroke:'#ffd700', thickness:3});
+    objects.push({type:'text', x:100, y:456, text:'ACCESO', size:11, stroke:'#c20000', fill:'#fff'});
+    // Ambulancia
+    objects.push({type:'symbol', emoji:'🚑', label:'Ambulancia', x:700, y:460, size:32});
+    // Texto título
+    objects.push({type:'text', x:10, y:25, text:'CROQUIS — INCENDIO DE VIVIENDA', size:15, stroke:'#c20000', fill:'#fff'});
+  }
+
+  if (t === 'accidente') {
+    // Ruta horizontal
+    objects.push({type:'rect', x:0, y:280, w:900, h:80, stroke:'#999', fill:'#e0e0e0', thickness:1});
+    objects.push({type:'line', x1:0,y1:320,x2:900,y2:320, stroke:'#ffd700', thickness:2});
+    // Ruta vertical
+    objects.push({type:'rect', x:420, y:0, w:80, h:650, stroke:'#999', fill:'#e8e8e8', thickness:1});
+    // Punto de impacto
+    objects.push({type:'symbol', emoji:'💥', label:'Punto impacto', x:460, y:320, size:40});
+    // Vehículos
+    objects.push({type:'symbol', emoji:'🚗', label:'Vehículo 1', x:350, y:310, size:32});
+    objects.push({type:'symbol', emoji:'🚛', label:'Vehículo 2', x:500, y:310, size:32});
+    // Herido
+    objects.push({type:'symbol', emoji:'🤕', label:'Herido', x:470, y:390, size:30});
+    // Cones
+    objects.push({type:'symbol', emoji:'🚧', label:'Perímetro', x:200, y:300, size:28});
+    objects.push({type:'symbol', emoji:'🚧', label:'Perímetro', x:680, y:300, size:28});
+    // Ambulancia
+    objects.push({type:'symbol', emoji:'🚑', label:'Ambulancia', x:100, y:410, size:36});
+    // Autobomba
+    objects.push({type:'symbol', emoji:'🚒', label:'Autobomba', x:700, y:400, size:36});
+    // Flechas de circulación
+    objects.push({type:'arrow', x1:50,y1:315,x2:190,y2:315, stroke:'#c20000', thickness:3});
+    objects.push({type:'arrow', x1:740,y1:325,x2:870,y2:325, stroke:'#c20000', thickness:3});
+    objects.push({type:'text', x:360, y:130, text:'NORTE', size:12, stroke:'#555', fill:'#fff'});
+    objects.push({type:'text', x:10, y:25, text:'CROQUIS — ACCIDENTE DE TRÁNSITO', size:15, stroke:'#c20000', fill:'#fff'});
+  }
+
+  if (t === 'rescate') {
+    objects.push({type:'text', x:10, y:25, text:'CROQUIS — RESCATE', size:15, stroke:'#c20000', fill:'#fff'});
+    objects.push({type:'symbol', emoji:'🏠', label:'Estructura', x:450, y:280, size:48});
+    objects.push({type:'symbol', emoji:'🧍', label:'Víctima', x:450, y:300, size:32});
+    objects.push({type:'symbol', emoji:'🚒', label:'Autobomba', x:250, y:420, size:36});
+    objects.push({type:'symbol', emoji:'🚑', label:'Ambulancia', x:680, y:420, size:36});
+    objects.push({type:'rect', x:60, y:160, w:140, h:80, stroke:'#2e7d32', fill:'rgba(46,125,50,0.1)', thickness:2});
+    objects.push({type:'text', x:75, y:195, text:'ZONA SEGURA', size:11, stroke:'#2e7d32', fill:'#fff'});
+  }
+
+  if (t === 'hazmat') {
+    objects.push({type:'text', x:10, y:25, text:'CROQUIS — MATERIALES PELIGROSOS', size:15, stroke:'#c20000', fill:'#fff'});
+    objects.push({type:'symbol', emoji:'☣️', label:'Zona contaminada', x:450, y:280, size:48});
+    objects.push({type:'ellipse', cx:450, cy:280, rx:120, ry:90, stroke:'#c20000', fill:'rgba(255,72,72,0.1)', thickness:2});
+    objects.push({type:'text', x:380, y:370, text:'ZONA CALIENTE', size:11, stroke:'#c20000', fill:'#fff'});
+    objects.push({type:'ellipse', cx:450, cy:280, rx:200, ry:150, stroke:'#ff6b00', fill:'rgba(255,107,0,0.05)', thickness:2});
+    objects.push({type:'text', x:375, y:427, text:'ZONA TIBIA', size:11, stroke:'#ff6b00', fill:'#fff'});
+    objects.push({type:'rect', x:100, y:460, w:130, h:60, stroke:'#2e7d32', fill:'rgba(46,125,50,0.1)', thickness:2});
+    objects.push({type:'text', x:115, y:488, text:'ZONA FRÍA', size:11, stroke:'#2e7d32', fill:'#fff'});
+    objects.push({type:'symbol', emoji:'🚒', label:'Autobomba', x:180, y:500, size:32});
+    objects.push({type:'symbol', emoji:'🚑', label:'Ambulancia', x:700, y:490, size:32});
+  }
+
+  render();
+}
+
+// ═══════════════════════════════════════════
+// TECLADO
+// ═══════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+  const map = {s:'select', p:'pen', l:'line', a:'arrow', r:'rect', c:'circle', t:'text'};
+  if (map[e.key.toLowerCase()]) { setTool(map[e.key.toLowerCase()]); return; }
+  if (e.key === 'Delete' && selected !== null) {
+    pushUndo(); objects.splice(selected,1); selected=null; render(); return;
+  }
+  if (e.ctrlKey && e.key === 'z') { e.preventDefault(); undo(); return; }
+  if (e.ctrlKey && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); return; }
+});
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+(function init() {
+  const today = new Date().toISOString().split('T')[0];
+  const now   = new Date().toTimeString().slice(0,5);
+  document.getElementById('f-fecha').value = today;
+  document.getElementById('f-hora').value  = now;
+  render();
+})();
+</script>
+</body>
+</html>
